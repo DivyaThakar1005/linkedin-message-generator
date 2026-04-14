@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn Message Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 640px;
+      padding: 2.5rem;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: #0077b5;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.5px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111;
+    }
+
+    p.subtitle {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 0.1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      color: #111;
+      outline: none;
+      transition: border-color 0.15s;
+      background: white;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: #0077b5;
+      box-shadow: 0 0 0 3px rgba(0,119,181,0.1);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: #0077b5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #005d8f;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .output-section {
+      margin-top: 1.75rem;
+    }
+
+    .output-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+
+    .output-box {
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      font-size: 0.95rem;
+      color: #1f2937;
+      line-height: 1.65;
+      min-height: 120px;
+      white-space: pre-wrap;
+      position: relative;
+    }
+
+    .output-box.streaming {
+      border-color: #0077b5;
+    }
+
+    .output-box .placeholder {
+      color: #9ca3af;
+    }
+
+    .copy-btn {
+      width: auto;
+      margin-top: 0.75rem;
+      padding: 0.5rem 1.2rem;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1.5px solid #e5e7eb;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .copy-btn.copied {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo">in</div>
+      <div>
+        <h1>LinkedIn Message Generator</h1>
+        <p class="subtitle">Personalized outreach powered by Claude</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input id="name" type="text" placeholder="Sarah Chen" />
+      </div>
+      <div class="form-group">
+        <label for="company">Company</label>
+        <input id="company" type="text" placeholder="Stripe" />
+      </div>
+      <div class="form-group">
+        <label for="role">Role</label>
+        <input id="role" type="text" placeholder="Engineering Manager" />
+      </div>
+      <div class="form-group">
+        <label for="tone">Tone</label>
+        <select id="tone">
+          <option value="professional">Professional</option>
+          <option value="friendly">Friendly</option>
+          <option value="concise">Concise</option>
+          <option value="enthusiastic">Enthusiastic</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label for="purpose">Purpose</label>
+        <select id="purpose">
+          <option value="networking">General networking</option>
+          <option value="job opportunity">Job opportunity</option>
+          <option value="advice or mentorship">Advice / mentorship</option>
+          <option value="collaboration on a project">Collaboration</option>
+          <option value="sales outreach">Sales outreach</option>
+          <option value="informational interview">Informational interview</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="generateBtn" onclick="generate()">Generate Message</button>
+
+    <div class="output-section" id="outputSection" style="display:none">
+      <div class="output-label">Generated Message</div>
+      <div class="output-box" id="output"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copy()">Copy to clipboard</button>
+    </div>
+  </div>
+
+  <script>
+    let generatedText = "";
+
+    async function generate() {
+      const name = document.getElementById("name").value.trim();
+      const company = document.getElementById("company").value.trim();
+      const role = document.getElementById("role").value.trim();
+      const tone = document.getElementById("tone").value;
+      const purpose = document.getElementById("purpose").value;
+
+      if (!name || !company || !role) {
+        alert("Please fill in Name, Company, and Role.");
+        return;
+      }
+
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Generating…';
+
+      const outputSection = document.getElementById("outputSection");
+      const output = document.getElementById("output");
+      const copyBtn = document.getElementById("copyBtn");
+
+      outputSection.style.display = "block";
+      output.className = "output-box streaming";
+      output.textContent = "";
+      copyBtn.className = "copy-btn";
+      copyBtn.textContent = "Copy to clipboard";
+      generatedText = "";
+
+      try {
+        const res = await fetch("/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, company, role, tone, purpose }),
+        });
+
+        if (!res.ok) throw new Error("Request failed");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          generatedText += chunk;
+          output.textContent = generatedText;
+        }
+
+        output.className = "output-box";
+      } catch (err) {
+        output.textContent = "Something went wrong. Please try again.";
+        output.className = "output-box";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Message";
+      }
+    }
+
+    function copy() {
+      if (!generatedText) return;
+      navigator.clipboard.writeText(generatedText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        btn.className = "copy-btn copied";
+        setTimeout(() => {
+          btn.textContent = "Copy to clipboard";
+          btn.className = "copy-btn";
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
